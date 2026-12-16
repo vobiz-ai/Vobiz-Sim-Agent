@@ -1,0 +1,22 @@
+{
+  "name": "vobiz-sim-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Connect the Vobiz MCP Server to a Sim (sim.ai) agent workflow over Streamable HTTP.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "lint": "node --check scripts/smoke.mjs && node --check scripts/gen-secret.mjs && sh -n scripts/dev.sh",
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "smoke": "node scripts/smoke.mjs",
+    "secret": "node scripts/gen-secret.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@vobiz/mcp": "1.4.3",
+    "yaml": "2.9.1"
+  }
+}
