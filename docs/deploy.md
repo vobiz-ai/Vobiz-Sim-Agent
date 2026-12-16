@@ -53,7 +53,7 @@ If you self-host Sim (its `docker-compose.prod.yml`), Sim can reach this server 
 
 - Run this repo's compose on the same host, then use `http://host.docker.internal:3000/mcp/<VOBIZ_HTTP_SECRET>` as the server URL in Sim.
 - Sim refuses private addresses unless they are allowlisted. Add `EGRESS_ALLOWED_HOSTS=host.docker.internal` to Sim's `.env` and restart Sim.
-- On Linux, `host.docker.internal` resolves because Sim's compose file maps it to the host gateway. Compose binds this server to `127.0.0.1`, so on Linux also set the port to the Docker bridge address, or add the service to Sim's network and allowlist its service name instead.
+- On Linux, this compose file publishes the port on `127.0.0.1` only, which other containers can't reach through the host gateway. Join the server to Sim's network instead (`docker network connect <sim-project>_default vobiz-sim-agent-vobiz-mcp-1`), use `http://vobiz-sim-agent-vobiz-mcp-1:3000/mcp/<VOBIZ_HTTP_SECRET>` as the URL, and put that container name in `EGRESS_ALLOWED_HOSTS`.
 
 ## Temporary tunnel (testing only)
 
