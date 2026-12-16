@@ -1,0 +1,32 @@
+# Local run of the Vobiz MCP HTTP server, with an optional public tunnel for testing with Sim Cloud.
+#
+#   docker compose up -d --build                    # server only, on http://localhost:3000
+#   docker compose --profile tunnel up -d --build   # server + temporary public https URL
+#   docker compose --profile tunnel down            # stop everything
+#
+# Or run ./scripts/dev.sh, which does the tunnel variant and prints the URL to paste into Sim.
+services:
+  vobiz-mcp:
+    build: .
+    image: vobiz-sim-mcp:local
+    env_file: .env
+    environment:
+      # Fixed inside the container; change the host side with HOST_PORT in .env.
+      HOST: 0.0.0.0
+      PORT: "3000"
+      VOBIZ_ENV: production
+    # Bound to 127.0.0.1 only: the tunnel (or your reverse proxy) is the public entry point.
+    ports:
+      - "127.0.0.1:${HOST_PORT:-3000}:3000"
+    restart: unless-stopped
+
+  # Temporary public https URL (https://<random>.trycloudflare.com). For testing only:
+  # the URL changes on every start and has no uptime guarantee.
+  tunnel:
+    image: cloudflare/cloudflared:2026.11.2
+    profiles: ["tunnel"]
+    command: tunnel --no-autoupdate --url http://vobiz-mcp:3000
+    depends_on:
+      vobiz-mcp:
+        condition: service_healthy
+    restart: "no"
